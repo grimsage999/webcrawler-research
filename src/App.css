@@ -1,3 +1,4 @@
+
 #root {
   max-width: 1280px;
   margin: 0 auto;
@@ -25,6 +26,23 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+@keyframes spider-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.spider-logo {
+  animation: spider-bounce 2s ease-in-out infinite;
+}
+
+.spider-logo:hover {
+  filter: drop-shadow(0 0 5px #6366f1);
 }
 
 @media (prefers-reduced-motion: no-preference) {

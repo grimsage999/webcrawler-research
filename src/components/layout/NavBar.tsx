@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { 
   Search, User, Menu, X, Bell, BookOpen, 
-  ChevronDown, LogIn, LogOut, Settings 
+  ChevronDown, LogIn, LogOut, Settings, Spider
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -57,7 +57,8 @@ const NavBar = ({ isLoggedIn = false, onLogin, onLogout }: NavBarProps) => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <Link to="/" className="flex items-center">
+            <Link to="/" className="flex items-center gap-1">
+              <Spider className="h-6 w-6 text-webcrawler-primary animate-pulse-slow" />
               <span className="font-montserrat font-bold text-2xl bg-gradient-to-r from-webcrawler-primary via-webcrawler-secondary to-webcrawler-accent bg-clip-text text-transparent">
                 WEBCRAWLER
               </span>
