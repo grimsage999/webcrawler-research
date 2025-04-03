@@ -9,14 +9,9 @@ import TestimonialsSection from "@/components/home/TestimonialsSection";
 import CtaSection from "@/components/home/CtaSection";
 import AuthModal from "@/components/auth/AuthModal";
 import { useToast } from "@/components/ui/use-toast";
+import { AuthProps } from "@/types/common";
 
-interface IndexProps {
-  isLoggedIn?: boolean;
-  onLogin?: (userData: any) => void;
-  onLogout?: () => void;
-}
-
-const Index = ({ isLoggedIn = false, onLogin, onLogout }: IndexProps) => {
+const Index = ({ isLoggedIn = false, onLogin, onLogout }: AuthProps) => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();

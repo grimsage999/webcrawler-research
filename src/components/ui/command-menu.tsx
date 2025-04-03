@@ -19,15 +19,45 @@ import {
   Settings,
   HelpCircle,
   Layout,
-  Command,
+  Globe,
+  History,
+  Bookmark,
+  BarChart,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+// Interface for recent research items
+interface ResearchItem {
+  id: string;
+  url: string;
+  timestamp: Date;
+  status: string;
+  title?: string;
+}
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [recentResearch, setRecentResearch] = useState<ResearchItem[]>([]);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  // Load recent research from localStorage
+  useEffect(() => {
+    const savedResearch = localStorage.getItem("webcrawler-recent-research");
+    if (savedResearch) {
+      try {
+        const parsedResearch = JSON.parse(savedResearch);
+        const researchWithProperDates = parsedResearch.map((item: any) => ({
+          ...item,
+          timestamp: new Date(item.timestamp)
+        }));
+        setRecentResearch(researchWithProperDates);
+      } catch (e) {
+        console.error("Failed to parse saved research:", e);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -89,6 +119,54 @@ export function CommandMenu() {
     },
   ];
 
+  const researchItems = [
+    { 
+      name: "New Web Research", 
+      icon: <Globe className="mr-2 h-4 w-4" />, 
+      action: () => {
+        navigate("/research");
+        toast({ description: "Ready to research a new website" });
+      }
+    },
+    { 
+      name: "Research History", 
+      icon: <History className="mr-2 h-4 w-4" />, 
+      action: () => {
+        navigate("/research");
+        toast({ description: "Research history displayed" });
+      }
+    },
+    { 
+      name: "Saved Sources", 
+      icon: <Bookmark className="mr-2 h-4 w-4" />, 
+      action: () => {
+        navigate("/sources");
+        toast({ description: "Viewing saved sources" });
+      }
+    },
+    { 
+      name: "Analytics", 
+      icon: <BarChart className="mr-2 h-4 w-4" />, 
+      action: () => {
+        navigate("/research");
+        toast({ description: "Research analytics displayed" });
+      }
+    },
+  ];
+
+  // Get recent research (up to 3 items)
+  const recentResearchItems = recentResearch.slice(0, 3).map(item => ({
+    name: item.title || `Research: ${item.url}`,
+    icon: <FileText className="mr-2 h-4 w-4" />,
+    action: () => {
+      navigate("/research");
+      toast({ 
+        title: "Opening Research",
+        description: `Opening research for: ${item.url}` 
+      });
+    }
+  }));
+
   const supportItems = [
     { 
       name: "Help Center", 
@@ -122,6 +200,37 @@ export function CommandMenu() {
             </CommandItem>
           ))}
         </CommandGroup>
+        
+        <CommandSeparator />
+        <CommandGroup heading="Research">
+          {filterResults(researchItems).map((item, index) => (
+            <CommandItem
+              key={`research-${index}`}
+              onSelect={() => runCommand(item.action)}
+            >
+              {item.icon}
+              <span>{item.name}</span>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+        
+        {recentResearchItems.length > 0 && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Recent Research">
+              {filterResults(recentResearchItems).map((item, index) => (
+                <CommandItem
+                  key={`recent-${index}`}
+                  onSelect={() => runCommand(item.action)}
+                >
+                  {item.icon}
+                  <span>{item.name}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </>
+        )}
+
         <CommandSeparator />
         <CommandGroup heading="Tools">
           {filterResults(toolItems).map((item, index) => (
