@@ -238,10 +238,7 @@ const ChatInterface = () => {
                                 size="icon" 
                                 variant="ghost" 
                                 className="h-6 w-6" 
-                                as="a" 
-                                href={source.url} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
+                                onClick={() => window.open(source.url, '_blank', 'noopener,noreferrer')}
                               >
                                 <ExternalLink className="h-3 w-3" />
                               </Button>
@@ -333,10 +330,7 @@ const ChatInterface = () => {
                               size="icon" 
                               variant="ghost" 
                               className="h-7 w-7"
-                              as="a" 
-                              href={source.url} 
-                              target="_blank" 
-                              rel="noopener noreferrer"
+                              onClick={() => window.open(source.url, '_blank', 'noopener,noreferrer')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>

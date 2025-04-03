@@ -193,14 +193,14 @@ const Sources = () => {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Project</label>
                   <Select 
-                    value={selectedProject || ""} 
-                    onValueChange={(value) => setSelectedProject(value || null)}
+                    value={selectedProject || "all"} 
+                    onValueChange={(value) => setSelectedProject(value === "all" ? null : value)}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="All Projects" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Projects</SelectItem>
+                      <SelectItem value="all">All Projects</SelectItem>
                       {projects.map((project) => (
                         <SelectItem key={project} value={project}>{project}</SelectItem>
                       ))}
@@ -211,14 +211,14 @@ const Sources = () => {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Type</label>
                   <Select 
-                    value={selectedSourceType || ""} 
-                    onValueChange={(value) => setSelectedSourceType(value || null)}
+                    value={selectedSourceType || "all"} 
+                    onValueChange={(value) => setSelectedSourceType(value === "all" ? null : value)}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="All Types" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Types</SelectItem>
+                      <SelectItem value="all">All Types</SelectItem>
                       {sourceTypes.map((type) => (
                         <SelectItem key={type} value={type}>{type}</SelectItem>
                       ))}
