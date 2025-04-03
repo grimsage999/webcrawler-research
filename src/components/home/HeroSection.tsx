@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { ArrowRight, Search, BookOpen, FileText, Spider } from "lucide-react";
+import { ArrowRight, Search, BookOpen, FileText, Network } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -54,7 +54,7 @@ const HeroSection = ({ onStartResearch, isLoggedIn, onOpenAuthModal }: HeroSecti
         <div className="max-w-5xl mx-auto text-center">
           <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
             <div className="flex items-center justify-center gap-3 mb-2">
-              <Spider className="h-10 w-10 text-webcrawler-primary animate-pulse-slow" />
+              <Network className="h-10 w-10 text-webcrawler-primary spider-logo" />
               <span className="bg-gradient-to-r from-webcrawler-primary via-webcrawler-secondary to-webcrawler-accent bg-clip-text text-transparent">
                 WEBCRAWLER
               </span>
