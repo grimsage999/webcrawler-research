@@ -25,7 +25,7 @@ const Layout = ({
     <div className="flex flex-col min-h-screen relative">
       {showWebBackground && <SpiderWebBackground />}
       <NavBar isLoggedIn={isLoggedIn} onLogin={onLogin} onLogout={onLogout} />
-      <main className="flex-grow pt-16 relative z-10">
+      <main className="flex-grow pt-16 relative z-10 animate-fade-in">
         {children}
       </main>
       {!hideFooter && <Footer />}

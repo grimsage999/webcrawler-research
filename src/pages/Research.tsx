@@ -10,12 +10,14 @@ import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AuthProps } from "@/types/common";
 
-const Research = ({ isLoggedIn = false, onLogin }: AuthProps) => {
+interface ResearchProps extends AuthProps {}
+
+const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
   const [isToolsPanelCollapsed, setIsToolsPanelCollapsed] = useState(false);
   const isMobile = useIsMobile();
 
   return (
-    <Layout isLoggedIn={isLoggedIn} hideFooter={true}>
+    <Layout isLoggedIn={isLoggedIn}>
       <div className="h-[calc(100vh-4rem)]">
         {isMobile ? (
           <Tabs defaultValue="chat" className="h-full">

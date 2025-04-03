@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { 
@@ -189,13 +188,13 @@ const NavBar = ({ isLoggedIn = false, onLogin, onLogout }: NavBarProps) => {
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link to="/settings" className="flex items-center gap-2 cursor-pointer">
-                          <Settings className="h-4 w-4" /> Settings
+                        <Link to="/research" className="flex items-center gap-2 cursor-pointer">
+                          <Search className="h-4 w-4" /> Research
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
-                        <Link to="/history" className="flex items-center gap-2 cursor-pointer">
-                          <BookOpen className="h-4 w-4" /> History
+                        <Link to="/sources" className="flex items-center gap-2 cursor-pointer">
+                          <BookOpen className="h-4 w-4" /> Sources
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
