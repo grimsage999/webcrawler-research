@@ -1,14 +1,14 @@
-
 import { useState, useEffect, useRef } from "react";
-import { Send, Copy, Loader2, ExternalLink, ThumbsUp, ThumbsDown, Search, Bookmark, Trash, Clock, CheckCircle, AlertCircle } from "lucide-react";
+import { Send, Copy, Loader2, ExternalLink, ThumbsUp, ThumbsDown, Search, Bookmark, Trash, Clock, CheckCircle, AlertCircle, FileText, Download, List } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 interface Source {
   title: string;
@@ -23,14 +23,18 @@ interface Message {
   timestamp: Date;
   sources?: Source[];
   status?: 'typing' | 'complete';
+  summary?: string;
+  keyPoints?: string[];
 }
 
 interface ResearchItem {
   id: string;
-  url: string;
+  url?: string;
+  keywords?: string;
   timestamp: Date;
   status: 'completed' | 'in-progress' | 'failed';
   title?: string;
+  type?: 'url' | 'keyword';
 }
 
 // Sample research topics for demonstration
@@ -59,7 +63,6 @@ const ChatInterface = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   
-  // Load messages from localStorage on component mount
   useEffect(() => {
     const savedMessages = localStorage.getItem("webcrawler-messages");
     const savedSourcesList = localStorage.getItem("webcrawler-saved-sources");
@@ -68,7 +71,6 @@ const ChatInterface = () => {
     if (savedMessages) {
       try {
         const parsedMessages = JSON.parse(savedMessages);
-        // Convert timestamp strings back to Date objects
         const messagesWithProperDates = parsedMessages.map(msg => ({
           ...msg,
           timestamp: new Date(msg.timestamp)
@@ -99,26 +101,25 @@ const ChatInterface = () => {
         console.error("Failed to parse saved research:", e);
       }
     } else {
-      // Sample research items for demonstration
       const sampleResearch: ResearchItem[] = [
         {
           id: "r1",
           url: "https://example.com/climate-report",
-          timestamp: new Date(Date.now() - 86400000), // 1 day ago
+          timestamp: new Date(Date.now() - 86400000),
           status: "completed",
           title: "Climate Change 2023 Report"
         },
         {
           id: "r2",
           url: "https://example.com/ai-ethics",
-          timestamp: new Date(Date.now() - 3600000), // 1 hour ago
+          timestamp: new Date(Date.now() - 3600000),
           status: "in-progress",
           title: "AI Ethics Framework"
         },
         {
           id: "r3",
           url: "https://example.com/quantum-computing",
-          timestamp: new Date(Date.now() - 7200000), // 2 hours ago
+          timestamp: new Date(Date.now() - 7200000),
           status: "failed",
           title: "Quantum Computing Research"
         }
@@ -128,21 +129,18 @@ const ChatInterface = () => {
     }
   }, []);
   
-  // Save messages to localStorage when they change
   useEffect(() => {
     if (messages.length > 0) {
       localStorage.setItem("webcrawler-messages", JSON.stringify(messages));
     }
   }, [messages]);
   
-  // Save sources to localStorage when they change
   useEffect(() => {
     if (savedSources.length > 0) {
       localStorage.setItem("webcrawler-saved-sources", JSON.stringify(savedSources));
     }
   }, [savedSources]);
   
-  // Save recent research to localStorage when they change
   useEffect(() => {
     if (recentResearch.length > 0) {
       localStorage.setItem("webcrawler-recent-research", JSON.stringify(recentResearch));
@@ -150,18 +148,14 @@ const ChatInterface = () => {
   }, [recentResearch]);
   
   useEffect(() => {
-    // Scroll to bottom whenever messages change
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
   
-  // Show suggested topics when input is empty
   useEffect(() => {
     if (input === "") {
-      // Randomize topics to show different suggestions
       const shuffledTopics = [...researchTopics].sort(() => 0.5 - Math.random());
       setSuggestedTopics(shuffledTopics.slice(0, 4));
     } else {
-      // Filter topics based on input
       const filteredTopics = researchTopics.filter(
         topic => topic.toLowerCase().includes(input.toLowerCase())
       );
@@ -172,7 +166,6 @@ const ChatInterface = () => {
   const handleSendMessage = async () => {
     if (input.trim() === "") return;
     
-    // Add user message
     const userMessage: Message = {
       id: Date.now().toString(),
       content: input,
@@ -184,7 +177,6 @@ const ChatInterface = () => {
     setInput("");
     setIsProcessing(true);
     
-    // Simulate AI processing with typing indicator
     const aiMessageId = (Date.now() + 1).toString();
     const aiMessageTyping: Message = {
       id: aiMessageId,
@@ -197,7 +189,6 @@ const ChatInterface = () => {
     setMessages(prev => [...prev, aiMessageTyping]);
     
     try {
-      // Simulate API call and streaming response
       let responseText = "";
       const mockResponse = {
         content: `Based on my research about "${input}", I found several interesting insights. This topic has gained significant attention in academic circles recently.\n\nResearchers have published findings that suggest new approaches to this problem. Their methodology involved extensive data analysis and validation through peer review. The implications of these findings could lead to substantial advancements in this field.`,
@@ -217,13 +208,20 @@ const ChatInterface = () => {
             url: `https://example.com/research-paper-3-${input.replace(/\s+/g, '-').toLowerCase()}`,
             snippet: "Multiple case studies demonstrating the practical implementation of theoretical concepts in real-world scenarios."
           }
+        ],
+        summary: `Research on "${input}" has shown significant progress in recent years. Studies indicate that this area is expanding rapidly with new methodologies and applications emerging across various sectors. The field is characterized by interdisciplinary approaches combining data science, behavioral analysis, and practical implementation strategies.`,
+        keyPoints: [
+          `Advanced techniques in ${input} have demonstrated 30% improved efficiency in real-world applications`,
+          `Three major research institutions have published breakthrough findings in this domain during 2022-2025`,
+          `Industry adoption of these methodologies has increased by 45% in the past two years`,
+          `Ethical considerations remain a critical aspect of ongoing research`,
+          `Future directions point toward integrated systems and AI-enhanced applications`
         ]
       };
       
-      // Simulate streaming effect
       const words = mockResponse.content.split(' ');
       for (let i = 0; i < words.length; i++) {
-        await new Promise(resolve => setTimeout(resolve, 30)); // Speed up slightly for demo
+        await new Promise(resolve => setTimeout(resolve, 30));
         responseText += (i > 0 ? ' ' : '') + words[i];
         
         setMessages(prev => 
@@ -235,11 +233,16 @@ const ChatInterface = () => {
         );
       }
       
-      // Add sources after completion
       setMessages(prev => 
         prev.map(msg => 
           msg.id === aiMessageId 
-            ? { ...msg, sources: mockResponse.sources, status: 'complete' } 
+            ? { 
+                ...msg, 
+                sources: mockResponse.sources, 
+                status: 'complete',
+                summary: mockResponse.summary,
+                keyPoints: mockResponse.keyPoints
+              } 
             : msg
         )
       );
@@ -252,7 +255,6 @@ const ChatInterface = () => {
         variant: "destructive"
       });
       
-      // Remove typing message on error
       setMessages(prev => prev.filter(msg => msg.id !== aiMessageId));
     } finally {
       setIsProcessing(false);
@@ -269,7 +271,6 @@ const ChatInterface = () => {
       return;
     }
     
-    // Validate URL format
     let url = urlInput.trim();
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       url = 'https://' + url;
@@ -281,7 +282,6 @@ const ChatInterface = () => {
       description: `Analyzing content from ${url}`,
     });
     
-    // Add to recent research
     const newResearchItem: ResearchItem = {
       id: Date.now().toString(),
       url: url,
@@ -292,9 +292,7 @@ const ChatInterface = () => {
     
     setRecentResearch(prev => [newResearchItem, ...prev]);
     
-    // Simulate research process
     setTimeout(() => {
-      // Add user message
       const userMessage: Message = {
         id: Date.now().toString(),
         content: `Analyze website: ${url}`,
@@ -304,7 +302,6 @@ const ChatInterface = () => {
       
       setMessages(prev => [...prev, userMessage]);
       
-      // Simulate AI processing with typing indicator
       const aiMessageId = (Date.now() + 1).toString();
       const aiMessageTyping: Message = {
         id: aiMessageId,
@@ -316,7 +313,6 @@ const ChatInterface = () => {
       
       setMessages(prev => [...prev, aiMessageTyping]);
       
-      // Simulate response after a delay
       setTimeout(async () => {
         let responseText = "";
         const mockResponse = {
@@ -332,13 +328,20 @@ const ChatInterface = () => {
               url: `${url}/resources`,
               snippet: "A collection of additional materials that supplement the main content with examples and case studies."
             }
+          ],
+          summary: `The website ${url} focuses on ${url.includes('example.com') ? 'providing examples and demonstrations of web technologies' : 'technology innovations and applications across various industries'}. Content is structured around educational resources, case studies, and practical implementation guides. The site maintains an up-to-date repository of information with regular updates on emerging trends.`,
+          keyPoints: [
+            "Primary focus areas include data analysis, research methodologies, and implementation strategies",
+            "Website structure follows a logical progression from basic concepts to advanced applications",
+            "Resources section contains downloadable materials and supplementary content",
+            "Technical documentation is comprehensive and includes code examples",
+            "Case studies demonstrate practical applications in real-world scenarios"
           ]
         };
         
-        // Simulate streaming effect
         const words = mockResponse.content.split(' ');
         for (let i = 0; i < words.length; i++) {
-          await new Promise(resolve => setTimeout(resolve, 30)); 
+          await new Promise(resolve => setTimeout(resolve, 30));
           responseText += (i > 0 ? ' ' : '') + words[i];
           
           setMessages(prev => 
@@ -350,16 +353,20 @@ const ChatInterface = () => {
           );
         }
         
-        // Add sources after completion
         setMessages(prev => 
           prev.map(msg => 
             msg.id === aiMessageId 
-              ? { ...msg, sources: mockResponse.sources, status: 'complete' } 
+              ? { 
+                  ...msg, 
+                  sources: mockResponse.sources, 
+                  status: 'complete',
+                  summary: mockResponse.summary,
+                  keyPoints: mockResponse.keyPoints
+                } 
               : msg
           )
         );
         
-        // Update research status to completed
         setRecentResearch(prev => 
           prev.map(item => 
             item.id === newResearchItem.id
@@ -375,9 +382,7 @@ const ChatInterface = () => {
           title: "Research Completed",
           description: `Analysis of ${url} is ready`,
         });
-        
       }, 3000);
-      
     }, 2000);
   };
   
@@ -404,7 +409,6 @@ const ChatInterface = () => {
   
   const saveSource = (source: Source) => {
     setSavedSources(prev => {
-      // Check if source is already saved
       const exists = prev.some(s => s.url === source.url);
       if (exists) {
         toast({
@@ -428,7 +432,6 @@ const ChatInterface = () => {
   };
   
   const viewResearchItem = (item: ResearchItem) => {
-    // If research is in progress, show toast
     if (item.status === "in-progress") {
       toast({
         description: "This research is still in progress",
@@ -436,7 +439,6 @@ const ChatInterface = () => {
       return;
     }
     
-    // If research failed, show error message
     if (item.status === "failed") {
       toast({
         title: "Research Failed",
@@ -446,36 +448,42 @@ const ChatInterface = () => {
       return;
     }
     
-    // For completed research, add a message to the chat
     const userMessage: Message = {
       id: Date.now().toString(),
-      content: `Show me research results for: ${item.url}`,
+      content: `Show me research results for: ${item.url || item.keywords}`,
       role: 'user',
       timestamp: new Date()
     };
     
     setMessages(prev => [...prev, userMessage]);
     
-    // Simulate AI response
     setTimeout(async () => {
       const aiMessageId = (Date.now() + 1).toString();
       const aiMessage: Message = {
         id: aiMessageId,
-        content: `Here are the research results for ${item.url}:`,
+        content: `Here are the research results for ${item.url || item.keywords}:`,
         role: 'assistant',
         timestamp: new Date(),
         status: 'complete',
         sources: [
           {
-            title: item.title || `Analysis of ${item.url}`,
-            url: item.url,
+            title: item.title || `Analysis of ${item.url || item.keywords}`,
+            url: item.url || `https://example.com/research/${item.id}`,
             snippet: `This analysis was completed on ${item.timestamp.toLocaleDateString()} at ${item.timestamp.toLocaleTimeString()}.`
           },
           {
             title: "Related Content",
-            url: `${item.url}/related`,
-            snippet: "The website contains related information that may be relevant to your research."
+            url: item.url ? `${item.url}/related` : `https://example.com/topics/${item.keywords?.replace(/\s+/g, '-').toLowerCase()}`,
+            snippet: "The resource contains related information that may be relevant to your research."
           }
+        ],
+        summary: `This ${item.type === 'url' ? 'website analysis' : 'keyword research'} covers the main aspects of ${item.url || item.keywords}. The research identifies key topics, trends, and relevant information sources. Content was analyzed for accuracy, relevance, and comprehensive coverage of the subject matter.`,
+        keyPoints: [
+          `Analysis completed on ${item.timestamp.toLocaleDateString()}`,
+          `${item.type === 'url' ? 'Website structure analyzed for content organization and accessibility' : 'Keywords analyzed for relevance and search patterns'}`,
+          "Related resources identified and included in the report",
+          "Content evaluation based on accuracy, comprehensiveness, and relevance",
+          "References and citations verified for academic integrity"
         ]
       };
       
@@ -504,7 +512,6 @@ const ChatInterface = () => {
     });
   };
 
-  // Filter saved sources based on search query
   const filteredSources = sourceQuery
     ? savedSources.filter(source => 
         source.title.toLowerCase().includes(sourceQuery.toLowerCase()) ||
@@ -513,7 +520,6 @@ const ChatInterface = () => {
       )
     : savedSources;
 
-  // Get status badge based on research status
   const getStatusBadge = (status: string) => {
     switch(status) {
       case 'completed':
@@ -550,7 +556,6 @@ const ChatInterface = () => {
             )}
           </div>
           
-          {/* Website research input */}
           <div className="px-4 py-2 border-b">
             <div className="flex flex-col space-y-2">
               <label htmlFor="website-url" className="text-sm font-medium">
@@ -577,7 +582,6 @@ const ChatInterface = () => {
               <p className="text-xs text-gray-500">Enter a website URL to analyze its content and extract relevant information</p>
             </div>
 
-            {/* Recent Research section */}
             {recentResearch.length > 0 && (
               <div className="mt-4">
                 <div className="flex items-center justify-between">
@@ -671,46 +675,110 @@ const ChatInterface = () => {
                       )}
                     </div>
                     
+                    {message.role === 'assistant' && message.status === 'complete' && message.summary && (
+                      <div className="mt-3 space-y-2 w-full max-w-[80%]">
+                        <Card className="border shadow-sm">
+                          <CardHeader className="py-3 px-4">
+                            <CardTitle className="text-md flex items-center">
+                              <FileText className="h-4 w-4 mr-2" />
+                              Research Summary
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="py-3 px-4">
+                            <p className="text-sm">{message.summary}</p>
+                            
+                            {message.keyPoints && message.keyPoints.length > 0 && (
+                              <Accordion type="single" collapsible className="mt-3">
+                                <AccordionItem value="key-points">
+                                  <AccordionTrigger className="text-sm font-medium py-2">
+                                    Key Points
+                                  </AccordionTrigger>
+                                  <AccordionContent>
+                                    <ul className="space-y-1 list-disc pl-5">
+                                      {message.keyPoints.map((point, idx) => (
+                                        <li key={idx} className="text-sm">{point}</li>
+                                      ))}
+                                    </ul>
+                                  </AccordionContent>
+                                </AccordionItem>
+                              </Accordion>
+                            )}
+                            
+                            <div className="flex justify-end mt-2">
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="text-xs"
+                                onClick={() => copyToClipboard(message.summary + '\n\nKey Points:\n' + message.keyPoints?.join('\n- '))}
+                              >
+                                <Copy className="h-3 w-3 mr-1" /> Copy Summary
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="text-xs ml-2"
+                                onClick={() => toast({ description: "Download functionality coming soon" })}
+                              >
+                                <Download className="h-3 w-3 mr-1" /> Download
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    )}
+                    
                     {message.sources && message.sources.length > 0 && (
                       <div className="mt-3 space-y-2 w-full max-w-[80%]">
-                        <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Sources:</p>
-                        {message.sources.map((source, idx) => (
-                          <div 
-                            key={idx} 
-                            className="border rounded-lg p-3 bg-white dark:bg-slate-900 shadow-sm"
-                          >
-                            <div className="flex justify-between">
-                              <h4 className="text-sm font-medium">{source.title}</h4>
-                              <div className="flex space-x-1">
-                                <Button 
-                                  size="icon" 
-                                  variant="ghost" 
-                                  className="h-6 w-6" 
-                                  onClick={() => saveSource(source)}
+                        <Card className="border shadow-sm">
+                          <CardHeader className="py-3 px-4">
+                            <CardTitle className="text-md flex items-center">
+                              <List className="h-4 w-4 mr-2" />
+                              Sources ({message.sources.length})
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="py-0 px-0">
+                            {message.sources.map((source, idx) => (
+                              <div 
+                                key={idx} 
+                                className={cn(
+                                  "p-3 border-b last:border-0",
+                                  idx % 2 === 0 ? "bg-gray-50 dark:bg-gray-900/30" : ""
+                                )}
+                              >
+                                <div className="flex justify-between">
+                                  <h4 className="text-sm font-medium">{source.title}</h4>
+                                  <div className="flex space-x-1">
+                                    <Button 
+                                      size="icon" 
+                                      variant="ghost" 
+                                      className="h-6 w-6" 
+                                      onClick={() => saveSource(source)}
+                                    >
+                                      <Bookmark className="h-3 w-3" />
+                                    </Button>
+                                    <Button 
+                                      size="icon" 
+                                      variant="ghost" 
+                                      className="h-6 w-6" 
+                                      onClick={() => window.open(source.url, '_blank', 'noopener,noreferrer')}
+                                    >
+                                      <ExternalLink className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                </div>
+                                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{source.snippet}</p>
+                                <a 
+                                  href={source.url} 
+                                  target="_blank" 
+                                  rel="noopener noreferrer" 
+                                  className="text-xs text-webcrawler-primary dark:text-webcrawler-accent hover:underline mt-1 block truncate"
                                 >
-                                  <Bookmark className="h-3 w-3" />
-                                </Button>
-                                <Button 
-                                  size="icon" 
-                                  variant="ghost" 
-                                  className="h-6 w-6" 
-                                  onClick={() => window.open(source.url, '_blank', 'noopener,noreferrer')}
-                                >
-                                  <ExternalLink className="h-3 w-3" />
-                                </Button>
+                                  {source.url}
+                                </a>
                               </div>
-                            </div>
-                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{source.snippet}</p>
-                            <a 
-                              href={source.url} 
-                              target="_blank" 
-                              rel="noopener noreferrer" 
-                              className="text-xs text-webcrawler-primary dark:text-webcrawler-accent hover:underline mt-1 block truncate"
-                            >
-                              {source.url}
-                            </a>
-                          </div>
-                        ))}
+                            ))}
+                          </CardContent>
+                        </Card>
                       </div>
                     )}
                     
