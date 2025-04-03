@@ -1,13 +1,79 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Layout from "@/components/layout/Layout";
+import HeroSection from "@/components/home/HeroSection";
+import FeaturesSection from "@/components/home/FeaturesSection";
+import HowItWorksSection from "@/components/home/HowItWorksSection";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
+import CtaSection from "@/components/home/CtaSection";
+import AuthModal from "@/components/auth/AuthModal";
+import { useToast } from "@/components/ui/use-toast";
 
 const Index = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  
+  const handleLogin = (user: { email: string; name: string }) => {
+    console.log("User logged in:", user);
+    setIsLoggedIn(true);
+    toast({
+      title: "Welcome back!",
+      description: `Logged in as ${user.email}`,
+    });
+  };
+  
+  const handleSignup = (user: { email: string; name: string }) => {
+    console.log("User signed up:", user);
+    setIsLoggedIn(true);
+    toast({
+      title: "Account created!",
+      description: `Welcome to WEBCRAWLER, ${user.name}!`,
+    });
+  };
+  
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    toast({
+      title: "Logged out",
+      description: "You have been logged out successfully.",
+    });
+  };
+  
+  const handleStartResearch = () => {
+    if (!isLoggedIn) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    
+    navigate("/research");
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">Start building your amazing project here!</p>
-      </div>
-    </div>
+    <Layout 
+      isLoggedIn={isLoggedIn} 
+      onLogin={() => setIsAuthModalOpen(true)} 
+      onLogout={handleLogout}
+    >
+      <HeroSection 
+        onStartResearch={handleStartResearch}
+        isLoggedIn={isLoggedIn}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+      />
+      <FeaturesSection />
+      <HowItWorksSection />
+      <TestimonialsSection />
+      <CtaSection onGetStarted={handleStartResearch} />
+      
+      <AuthModal 
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onLogin={handleLogin}
+        onSignup={handleSignup}
+      />
+    </Layout>
   );
 };
 
