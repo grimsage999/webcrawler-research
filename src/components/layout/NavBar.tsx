@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { 
   Search, User, Menu, X, Bell, BookOpen, 
-  ChevronDown, LogIn, LogOut, Settings, Network,
+  ChevronDown, LogIn, LogOut, Settings,
   Command
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import {
 import { CommandMenu } from "@/components/ui/command-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SpiderLogo } from "@/components/common/SpiderLogo";
 
 interface NavBarProps {
   isLoggedIn?: boolean;
@@ -94,7 +95,7 @@ const NavBar = ({ isLoggedIn = false, onLogin, onLogout }: NavBarProps) => {
             {/* Logo */}
             <div className="flex-shrink-0">
               <Link to="/" className="flex items-center gap-1">
-                <Network className="h-6 w-6 text-webcrawler-primary spider-logo animate-pulse" />
+                <SpiderLogo className="h-6 w-6 text-webcrawler-primary spider-logo animate-pulse" />
                 <span className="font-montserrat font-bold text-2xl bg-gradient-to-r from-webcrawler-primary via-webcrawler-secondary to-webcrawler-accent bg-clip-text text-transparent">
                   WEBCRAWLER
                 </span>

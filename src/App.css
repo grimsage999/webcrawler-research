@@ -28,6 +28,7 @@
   }
 }
 
+/* Enhanced spider animations */
 @keyframes spider-bounce {
   0%, 100% {
     transform: translateY(0);
@@ -37,12 +38,33 @@
   }
 }
 
+@keyframes spider-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes spider-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 .spider-logo {
-  animation: spider-bounce 2s ease-in-out infinite;
+  animation: spider-bounce 2s ease-in-out infinite, spider-pulse 3s ease-in-out infinite;
 }
 
 .spider-logo:hover {
   filter: drop-shadow(0 0 5px #6366f1);
+  animation: spider-rotate 8s linear infinite;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -57,4 +79,31 @@
 
 .read-the-docs {
   color: #888;
+}
+
+/* Additional animations */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-web-pulse {
+  animation: webPulse 3s ease-in-out infinite;
+}
+
+@keyframes webPulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
 }

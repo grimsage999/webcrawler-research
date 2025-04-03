@@ -115,12 +115,39 @@
     @apply animate-pulse;
   }
 
+  .spider-web-strand {
+    @apply origin-center transition-all duration-500;
+    stroke-dasharray: 15;
+    stroke-dashoffset: 15;
+    animation: draw-line 3s ease-out forwards, pulse-line 4s 3s ease-in-out infinite;
+  }
+
   .animate-slide-in-right {
     animation: slideInRight 0.3s ease-out forwards;
   }
 
   .animate-fade-in {
     animation: fadeIn 0.6s ease-out forwards;
+  }
+  
+  .spider-web-container {
+    @apply absolute inset-0 -z-10 overflow-hidden opacity-10 dark:opacity-20;
+    background-image: radial-gradient(circle at center, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulse-line {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
