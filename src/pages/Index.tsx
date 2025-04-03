@@ -8,13 +8,23 @@ import HowItWorksSection from "@/components/home/HowItWorksSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import CtaSection from "@/components/home/CtaSection";
 import AuthModal from "@/components/auth/AuthModal";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { AuthProps } from "@/types/common";
 
 const Index = ({ isLoggedIn = false, onLogin, onLogout }: AuthProps) => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isPageLoaded, setIsPageLoaded] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  
+  useEffect(() => {
+    // Add a small delay for smoother animation on initial load
+    const timer = setTimeout(() => {
+      setIsPageLoaded(true);
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
   
   const handleLogin = (user: { email: string; name: string }) => {
     console.log("User logged in:", user);
@@ -63,15 +73,17 @@ const Index = ({ isLoggedIn = false, onLogin, onLogout }: AuthProps) => {
       onLogin={() => setIsAuthModalOpen(true)} 
       onLogout={handleLogout}
     >
-      <HeroSection 
-        onStartResearch={handleStartResearch}
-        isLoggedIn={isLoggedIn}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
-      />
-      <FeaturesSection />
-      <HowItWorksSection />
-      <TestimonialsSection />
-      <CtaSection onGetStarted={handleStartResearch} />
+      <div className={`transition-opacity duration-500 ${isPageLoaded ? 'opacity-100' : 'opacity-0'}`}>
+        <HeroSection 
+          onStartResearch={handleStartResearch}
+          isLoggedIn={isLoggedIn}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        />
+        <FeaturesSection />
+        <HowItWorksSection />
+        <TestimonialsSection />
+        <CtaSection onGetStarted={handleStartResearch} />
+      </div>
       
       <AuthModal 
         isOpen={isAuthModalOpen}

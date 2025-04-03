@@ -81,7 +81,7 @@
   color: #888;
 }
 
-/* Additional animations */
+/* Enhanced animations */
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
@@ -106,4 +106,150 @@
   50% {
     opacity: 1;
   }
+}
+
+/* Enhanced form interactions */
+.input-focus-effect:focus-within {
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+}
+
+/* Button hover effects */
+.button-hover-effect {
+  transition: all 0.2s ease;
+}
+
+.button-hover-effect:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.button-hover-effect:active {
+  transform: translateY(0);
+}
+
+/* Loading state animations */
+@keyframes pulse-loading {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.loading-pulse {
+  animation: pulse-loading 1.5s ease-in-out infinite;
+}
+
+/* Enhanced badge styles */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.status-badge:hover {
+  transform: scale(1.05);
+}
+
+/* Enhanced focus state */
+.enhanced-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5);
+  border-color: #6366f1;
+}
+
+/* Results placeholder styling */
+.results-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  text-align: center;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+/* Section separation */
+.section-separator {
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.05), transparent);
+  height: 1px;
+  width: 100%;
+  margin: 1.5rem 0;
+}
+
+/* Status indicators */
+.status-indicator {
+  position: relative;
+  padding-left: 18px;
+}
+
+.status-indicator::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  animation: pulse-status 2s infinite;
+}
+
+.status-completed::before {
+  background-color: #10b981;
+}
+
+.status-in-progress::before {
+  background-color: #f59e0b;
+}
+
+.status-failed::before {
+  background-color: #ef4444;
+}
+
+.status-pending::before {
+  background-color: #6366f1;
+}
+
+@keyframes pulse-status {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translateY(-50%) scale(1.1);
+  }
+}
+
+/* Feedback tooltips */
+.tooltip-effect {
+  position: relative;
+}
+
+.tooltip-effect::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  pointer-events: none;
+}
+
+.tooltip-effect:hover::after {
+  opacity: 1;
+  visibility: visible;
 }
