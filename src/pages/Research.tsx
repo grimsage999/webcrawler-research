@@ -132,13 +132,13 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
   const renderStatusBadge = (status: string) => {
     switch(status) {
       case "completed":
-        return <Badge variant="success" className="gap-1"><CheckCircle className="h-3 w-3" /> Completed</Badge>;
+        return <Badge variant="success" className="gap-1 shadow-sm"><CheckCircle className="h-3 w-3" /> Completed</Badge>;
       case "in-progress":
-        return <Badge variant="warning" className="gap-1"><Clock className="h-3 w-3" /> In Progress</Badge>;
+        return <Badge variant="inProgress" className="gap-1 shadow-sm"><Clock className="h-3 w-3" /> In Progress</Badge>;
       case "failed":
-        return <Badge variant="destructive" className="gap-1"><AlertCircle className="h-3 w-3" /> Failed</Badge>;
+        return <Badge variant="destructive" className="gap-1 shadow-sm"><AlertCircle className="h-3 w-3" /> Failed</Badge>;
       case "pending":
-        return <Badge variant="pending" className="gap-1"><Clock className="h-3 w-3" /> Pending</Badge>;
+        return <Badge variant="pending" className="gap-1 shadow-sm"><Clock className="h-3 w-3" /> Pending</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -167,24 +167,24 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
             
             <TabsContent value="chat" className="h-[calc(100%-2.5rem)] mt-0">
               <div className="flex flex-col h-full">
-                <div className="p-4 bg-muted/10 border border-border rounded-md mb-4">
+                <div className="p-4 bg-muted/10 border border-border rounded-md mb-4 shadow-sm">
                   <div className="mb-4">
                     <h2 className="text-lg font-medium mb-2">Start New Research</h2>
                     <div className="flex gap-2">
-                      <div className="flex-grow input-focus-effect">
+                      <div className="flex-grow input-focus-effect group">
                         <Input
                           value={searchUrl}
                           onChange={(e) => setSearchUrl(e.target.value)}
-                          placeholder="https://example.com"
+                          placeholder="https://example.com or enter website URL"
                           aria-label="URL to research"
-                          className="enhanced-focus"
+                          className="enhanced-focus group-hover:border-webcrawler-primary/30 transition-all"
                         />
                         <p className="text-xs text-muted-foreground mt-1">Enter the website URL you want to analyze</p>
                       </div>
                       <Button 
                         onClick={handleStartResearch} 
                         disabled={isSearching}
-                        className="button-hover-effect"
+                        className="button-hover-effect transition-all shadow-md hover:shadow-lg"
                       >
                         {isSearching ? (
                           <>
@@ -214,11 +214,11 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
                         {researchHistory.map((item) => (
                           <div 
                             key={item.id} 
-                            className="flex items-center justify-between p-2 bg-background/50 hover:bg-background rounded-md border border-border/50 transition-colors"
+                            className="flex items-center justify-between p-2 bg-background/50 hover:bg-background rounded-md border border-border/50 transition-colors hover:border-webcrawler-primary/30 hover:shadow-sm"
                           >
                             <div className="flex items-center">
                               {renderStatusBadge(item.status)}
-                              <span className="ml-2 text-sm truncate max-w-[180px]">{item.url}</span>
+                              <span className="ml-2 text-sm truncate max-w-[180px] hover:text-webcrawler-primary transition-colors">{item.url}</span>
                             </div>
                             <span className="text-xs text-muted-foreground">{formatDate(item.date)}</span>
                           </div>
@@ -233,10 +233,12 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
                 </div>
                 
                 {resultsPlaceholder ? (
-                  <div className="results-placeholder flex-grow">
-                    <div className="opacity-60 mb-2">
+                  <div className="results-placeholder flex-grow flex items-center justify-center">
+                    <div className="opacity-70 mb-2 bg-muted/5 p-12 rounded-lg border border-dashed border-muted/20 text-center max-w-md mx-auto transition-all hover:bg-muted/10">
                       <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                      <h3 className="text-lg font-medium mb-2">Start Your Research</h3>
                       <p className="text-muted-foreground">Enter a URL and click 'Start Research' to begin analyzing</p>
+                      <p className="text-xs text-muted-foreground/70 mt-2">Results will appear here once processing is complete</p>
                     </div>
                   </div>
                 ) : (
@@ -257,24 +259,24 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
           >
             <ResizablePanel defaultSize={70} minSize={30} className="h-full">
               <div className="flex flex-col h-full">
-                <div className="p-4 bg-muted/10 border border-border rounded-md mb-4">
+                <div className="p-4 bg-muted/10 border border-border rounded-md mb-4 shadow-sm">
                   <div className="mb-4">
                     <h2 className="text-lg font-medium mb-2">Start New Research</h2>
                     <div className="flex gap-3">
-                      <div className="flex-grow input-focus-effect">
+                      <div className="flex-grow input-focus-effect group">
                         <Input
                           value={searchUrl}
                           onChange={(e) => setSearchUrl(e.target.value)}
-                          placeholder="https://example.com"
+                          placeholder="https://example.com or enter website URL"
                           aria-label="URL to research"
-                          className="enhanced-focus"
+                          className="enhanced-focus group-hover:border-webcrawler-primary/30 transition-all"
                         />
                         <p className="text-xs text-muted-foreground mt-1">Enter the website URL you want to analyze</p>
                       </div>
                       <Button 
                         onClick={handleStartResearch} 
                         disabled={isSearching}
-                        className="button-hover-effect"
+                        className="button-hover-effect transition-all shadow-md hover:shadow-lg"
                       >
                         {isSearching ? (
                           <>
@@ -304,11 +306,11 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
                         {researchHistory.map((item) => (
                           <div 
                             key={item.id} 
-                            className="flex items-center justify-between p-2 bg-background/50 hover:bg-background rounded-md border border-border/50 transition-colors"
+                            className="flex items-center justify-between p-2 bg-background/50 hover:bg-background rounded-md border border-border/50 transition-colors hover:border-webcrawler-primary/30 hover:shadow-sm cursor-pointer"
                           >
                             <div className="flex items-center">
                               {renderStatusBadge(item.status)}
-                              <span className="ml-2 text-sm truncate max-w-[300px]">{item.url}</span>
+                              <span className="ml-2 text-sm truncate max-w-[300px] hover:text-webcrawler-primary transition-colors">{item.url}</span>
                             </div>
                             <span className="text-xs text-muted-foreground">{formatDate(item.date)}</span>
                           </div>
@@ -323,11 +325,12 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
                 </div>
                 
                 {resultsPlaceholder ? (
-                  <div className="results-placeholder flex-grow">
-                    <div className="opacity-60">
+                  <div className="results-placeholder flex-grow flex items-center justify-center">
+                    <div className="opacity-70 bg-muted/5 p-12 rounded-lg border border-dashed border-muted/20 text-center max-w-md mx-auto transition-all hover:bg-muted/10">
                       <Search className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-                      <p className="text-lg text-muted-foreground">Enter a URL and click 'Start Research' to begin analyzing</p>
-                      <p className="text-sm text-muted-foreground/70 mt-2">Results will be displayed here once processing is complete</p>
+                      <h3 className="text-lg font-medium mb-2">Start Your Research</h3>
+                      <p className="text-muted-foreground mb-2">Enter a URL and click 'Start Research' to begin analyzing</p>
+                      <p className="text-xs text-muted-foreground/70">Results will be displayed here once processing is complete</p>
                     </div>
                   </div>
                 ) : (
@@ -349,7 +352,7 @@ const Research = ({ isLoggedIn = false, onLogin }: ResearchProps) => {
                     variant="ghost" 
                     size="icon" 
                     onClick={toggleToolsPanel}
-                    className="transition-transform hover:bg-muted/20"
+                    className="transition-all hover:bg-muted/20 hover:scale-105 active:scale-95"
                   >
                     {isToolsPanelCollapsed ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
                   </Button>

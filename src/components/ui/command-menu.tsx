@@ -44,13 +44,13 @@ export function CommandMenu() {
 
   // Load recent research from localStorage
   useEffect(() => {
-    const savedResearch = localStorage.getItem("webcrawler-recent-research");
+    const savedResearch = localStorage.getItem("webcrawler-research-history");
     if (savedResearch) {
       try {
         const parsedResearch = JSON.parse(savedResearch);
         const researchWithProperDates = parsedResearch.map((item: any) => ({
           ...item,
-          timestamp: new Date(item.timestamp)
+          timestamp: new Date(item.timestamp || item.date) // Handle both timestamp and date fields
         }));
         setRecentResearch(researchWithProperDates);
       } catch (e) {
@@ -78,7 +78,7 @@ export function CommandMenu() {
   };
 
   // Filter results based on search query
-  const filterResults = (items) => {
+  const filterResults = (items: any[]) => {
     if (!searchQuery) return items;
     return items.filter(item => 
       item.name.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -160,6 +160,8 @@ export function CommandMenu() {
     icon: <FileText className="mr-2 h-4 w-4" />,
     action: () => {
       navigate("/research");
+      // Save the last query to localStorage for the Research page to pick up
+      localStorage.setItem("webcrawler-last-query", item.url);
       toast({ 
         title: "Opening Research",
         description: `Opening research for: ${item.url}` 
@@ -181,19 +183,21 @@ export function CommandMenu() {
   ];
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
+    <CommandDialog open={open} onOpenChange={setOpen} className="shadow-xl">
       <CommandInput 
         placeholder="Type a command or search..." 
         value={searchQuery}
         onValueChange={setSearchQuery}
+        className="border-b border-border/40 focus:outline-none focus:border-webcrawler-primary/40"
       />
-      <CommandList>
+      <CommandList className="scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandGroup heading="Navigation">
           {filterResults(navigationItems).map((item, index) => (
             <CommandItem
               key={`nav-${index}`}
               onSelect={() => runCommand(item.action)}
+              className="cursor-pointer hover:bg-muted/30 transition-colors"
             >
               {item.icon}
               <span>{item.name}</span>
@@ -207,6 +211,7 @@ export function CommandMenu() {
             <CommandItem
               key={`research-${index}`}
               onSelect={() => runCommand(item.action)}
+              className="cursor-pointer hover:bg-muted/30 transition-colors"
             >
               {item.icon}
               <span>{item.name}</span>
@@ -222,6 +227,7 @@ export function CommandMenu() {
                 <CommandItem
                   key={`recent-${index}`}
                   onSelect={() => runCommand(item.action)}
+                  className="cursor-pointer hover:bg-muted/30 transition-colors"
                 >
                   {item.icon}
                   <span>{item.name}</span>
@@ -237,6 +243,7 @@ export function CommandMenu() {
             <CommandItem
               key={`tool-${index}`}
               onSelect={() => runCommand(item.action)}
+              className="cursor-pointer hover:bg-muted/30 transition-colors"
             >
               {item.icon}
               <span>{item.name}</span>
@@ -249,6 +256,7 @@ export function CommandMenu() {
             <CommandItem
               key={`support-${index}`}
               onSelect={() => runCommand(item.action)}
+              className="cursor-pointer hover:bg-muted/30 transition-colors"
             >
               {item.icon}
               <span>{item.name}</span>
