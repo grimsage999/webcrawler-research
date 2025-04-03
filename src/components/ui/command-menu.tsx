@@ -23,16 +23,20 @@ import {
   History,
   Bookmark,
   BarChart,
+  AlignLeft,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 // Interface for recent research items
 interface ResearchItem {
   id: string;
-  url: string;
+  url?: string;
+  keywords?: string;
   timestamp: Date;
   status: string;
   title?: string;
+  type?: "url" | "keyword";
 }
 
 export function CommandMenu() {
@@ -50,7 +54,8 @@ export function CommandMenu() {
         const parsedResearch = JSON.parse(savedResearch);
         const researchWithProperDates = parsedResearch.map((item: any) => ({
           ...item,
-          timestamp: new Date(item.timestamp || item.date) // Handle both timestamp and date fields
+          timestamp: new Date(item.timestamp || item.date), // Handle both timestamp and date fields
+          type: item.type || (item.url ? "url" : "keyword")
         }));
         setRecentResearch(researchWithProperDates);
       } catch (e) {
@@ -121,11 +126,19 @@ export function CommandMenu() {
 
   const researchItems = [
     { 
-      name: "New Web Research", 
+      name: "URL Research", 
       icon: <Globe className="mr-2 h-4 w-4" />, 
       action: () => {
         navigate("/research");
         toast({ description: "Ready to research a new website" });
+      }
+    },
+    { 
+      name: "Keyword Research", 
+      icon: <AlignLeft className="mr-2 h-4 w-4" />, 
+      action: () => {
+        navigate("/research");
+        toast({ description: "Ready to research keywords" });
       }
     },
     { 
@@ -156,15 +169,15 @@ export function CommandMenu() {
 
   // Get recent research (up to 3 items)
   const recentResearchItems = recentResearch.slice(0, 3).map(item => ({
-    name: item.title || `Research: ${item.url}`,
-    icon: <FileText className="mr-2 h-4 w-4" />,
+    name: item.title || (item.type === "keyword" ? `Keywords: ${item.keywords}` : `URL: ${item.url}`),
+    icon: item.type === "keyword" ? <AlignLeft className="mr-2 h-4 w-4" /> : <Globe className="mr-2 h-4 w-4" />,
     action: () => {
       navigate("/research");
       // Save the last query to localStorage for the Research page to pick up
-      localStorage.setItem("webcrawler-last-query", item.url);
+      localStorage.setItem("webcrawler-last-query", item.keywords || item.url || "");
       toast({ 
         title: "Opening Research",
-        description: `Opening research for: ${item.url}` 
+        description: `Opening research for: ${item.keywords || item.url}` 
       });
     }
   }));
@@ -183,14 +196,14 @@ export function CommandMenu() {
   ];
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} className="shadow-xl">
+    <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput 
         placeholder="Type a command or search..." 
         value={searchQuery}
         onValueChange={setSearchQuery}
-        className="border-b border-border/40 focus:outline-none focus:border-webcrawler-primary/40"
+        className={cn("border-b border-border/40 focus:outline-none focus:border-webcrawler-primary/40")}
       />
-      <CommandList className="scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
+      <CommandList className={cn("scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent")}>
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandGroup heading="Navigation">
           {filterResults(navigationItems).map((item, index) => (
