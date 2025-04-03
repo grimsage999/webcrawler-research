@@ -1,5 +1,5 @@
 
-import { Search, BookOpen, Save, BarChart4, FileText, Translate } from "lucide-react";
+import { Search, BookOpen, Save, BarChart4, FileText, Languages } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -37,7 +37,7 @@ const features = [
   {
     title: "Translation Tools",
     description: "Break language barriers by translating research content between multiple languages while preserving academic context.",
-    icon: Translate,
+    icon: Languages,
     color: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
   }
 ];
