@@ -1,8 +1,9 @@
 
-import { useState } from "react";
-import { ArrowRight, Search, BookOpen, FileText } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, Search, BookOpen, FileText, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import {
   Tooltip,
   TooltipContent,
@@ -17,9 +18,38 @@ interface HeroSectionProps {
   onOpenAuthModal: () => void;
 }
 
+// Popular research topics for suggestions
+const popularTopics = [
+  "Artificial intelligence ethics",
+  "Climate change mitigation strategies",
+  "Quantum computing applications",
+  "Space exploration advancements",
+  "Renewable energy technologies",
+  "Blockchain use cases",
+  "Machine learning in healthcare",
+  "Sustainable agriculture practices",
+];
+
 const HeroSection = ({ onStartResearch, isLoggedIn, onOpenAuthModal }: HeroSectionProps) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
+  const navigate = useNavigate();
+  
+  // Filter suggestions based on input
+  useEffect(() => {
+    if (searchQuery) {
+      const filtered = popularTopics.filter(topic => 
+        topic.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setFilteredSuggestions(filtered.slice(0, 5)); // Limit to 5 suggestions
+    } else {
+      // Show random suggestions when input is empty
+      const shuffled = [...popularTopics].sort(() => 0.5 - Math.random());
+      setFilteredSuggestions(shuffled.slice(0, 3));
+    }
+  }, [searchQuery]);
   
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,12 +68,48 @@ const HeroSection = ({ onStartResearch, isLoggedIn, onOpenAuthModal }: HeroSecti
       return;
     }
     
-    onStartResearch();
+    // Store query in localStorage
+    localStorage.setItem("webcrawler-last-query", searchQuery);
+    
+    // Navigate to research page
+    navigate("/research");
+    
     toast({
       title: "Starting research",
       description: `Researching: ${searchQuery}`,
     });
   };
+  
+  const selectSuggestion = (suggestion: string) => {
+    setSearchQuery(suggestion);
+    setShowSuggestions(false);
+  };
+  
+  const handleFocus = () => {
+    setShowSuggestions(true);
+  };
+  
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const suggestionsDiv = document.getElementById('search-suggestions');
+      const searchInput = document.getElementById('hero-search-input');
+      
+      if (
+        suggestionsDiv && 
+        !suggestionsDiv.contains(event.target as Node) && 
+        searchInput && 
+        !searchInput.contains(event.target as Node)
+      ) {
+        setShowSuggestions(false);
+      }
+    };
+    
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
     <div className="relative overflow-hidden">
@@ -81,13 +147,36 @@ const HeroSection = ({ onStartResearch, isLoggedIn, onOpenAuthModal }: HeroSecti
                 <div className="relative flex-grow">
                   <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <input
+                    id="hero-search-input"
                     type="text"
                     placeholder="Ask a research question..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={handleFocus}
                     className="w-full pl-12 pr-4 py-4 rounded-lg border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-webcrawler-primary focus:border-transparent shadow-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-900"
                     aria-label="Research question input"
                   />
+                  
+                  {/* Search suggestions dropdown */}
+                  {showSuggestions && filteredSuggestions.length > 0 && (
+                    <div 
+                      id="search-suggestions"
+                      className="absolute z-10 w-full bg-white dark:bg-gray-800 mt-1 rounded-md border border-gray-200 dark:border-gray-700 shadow-lg max-h-60 overflow-auto animate-fade-in"
+                    >
+                      <ul>
+                        {filteredSuggestions.map((suggestion, index) => (
+                          <li 
+                            key={index}
+                            className="px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer flex items-center text-left"
+                            onClick={() => selectSuggestion(suggestion)}
+                          >
+                            <Sparkles className="h-4 w-4 mr-2 text-webcrawler-secondary" />
+                            <span>{suggestion}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               
                 <Tooltip>
@@ -133,6 +222,7 @@ const HeroSection = ({ onStartResearch, isLoggedIn, onOpenAuthModal }: HeroSecti
                   <Button 
                     variant="outline"
                     className="group"
+                    onClick={() => navigate("/tools")}
                   >
                     <FileText className="mr-2 h-4 w-4 group-hover:text-webcrawler-secondary transition-colors" />
                     Browse Templates
