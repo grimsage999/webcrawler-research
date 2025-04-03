@@ -1,255 +1,202 @@
-
-import { useState } from "react";
+import { AuthProps } from "@/types/common";
 import Layout from "@/components/layout/Layout";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  FileText,
-  BookOpen,
-  BarChart2,
-  Languages,
-  Share2,
-  Search,
-  Download,
-  Upload,
-  Copy,
-  Shuffle,
-} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Search, FileText, Link as LinkIcon, Code, Database, ChevronRight } from "lucide-react";
 
-const toolCategories = [
-  {
-    id: "templates",
-    name: "Templates",
-    icon: FileText,
-    color: "bg-webcrawler-primary/10 text-webcrawler-primary",
-    description: "Research paper templates in various formats and styles",
-    tools: [
-      {
-        name: "APA Format Template",
-        description: "7th Edition APA style research paper template",
-        icon: FileText,
-        action: "Download",
-      },
-      {
-        name: "MLA Format Template",
-        description: "9th Edition MLA style research paper template",
-        icon: FileText,
-        action: "Download",
-      },
-      {
-        name: "Chicago Format Template",
-        description: "17th Edition Chicago style research paper template",
-        icon: FileText,
-        action: "Download",
-      },
-      {
-        name: "IEEE Format Template",
-        description: "IEEE conference and journal paper template",
-        icon: FileText,
-        action: "Download",
-      },
-    ],
-  },
-  {
-    id: "citations",
-    name: "Citations",
-    icon: BookOpen,
-    color: "bg-webcrawler-secondary/10 text-webcrawler-secondary",
-    description: "Generate and manage citations in various formats",
-    tools: [
-      {
-        name: "Citation Generator",
-        description: "Create citations in APA, MLA, Chicago and other styles",
-        icon: BookOpen,
-        action: "Use Tool",
-      },
-      {
-        name: "Bibliography Manager",
-        description: "Organize and export your citations as a bibliography",
-        icon: BookOpen,
-        action: "Use Tool",
-      },
-      {
-        name: "DOI & URL Importer",
-        description: "Automatically extract metadata from DOIs and URLs",
-        icon: Upload,
-        action: "Import",
-      },
-    ],
-  },
-  {
-    id: "visualization",
-    name: "Visualization",
-    icon: BarChart2,
-    color: "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400",
-    description: "Create charts and visualizations from your research data",
-    tools: [
-      {
-        name: "Chart Creator",
-        description: "Generate bar, line, and pie charts from data",
-        icon: BarChart2,
-        action: "Create Chart",
-      },
-      {
-        name: "Mind Map Tool",
-        description: "Create visual connections between research concepts",
-        icon: Share2,
-        action: "Create Map",
-      },
-      {
-        name: "Data Table Visualizer",
-        description: "Convert spreadsheet data into interactive visualizations",
-        icon: Upload,
-        action: "Upload Data",
-      },
-    ],
-  },
-  {
-    id: "translator",
-    name: "Translator",
-    icon: Languages,
-    color: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400",
-    description: "Translate research content between multiple languages",
-    tools: [
-      {
-        name: "Academic Translator",
-        description: "Translate while preserving academic terminology",
-        icon: Languages,
-        action: "Translate",
-      },
-      {
-        name: "Paper Translation",
-        description: "Full document translation with formatting preservation",
-        icon: Upload,
-        action: "Upload Document",
-      },
-      {
-        name: "Cross-Language Search",
-        description: "Search papers in multiple languages simultaneously",
-        icon: Search,
-        action: "Search",
-      },
-    ],
-  },
-  {
-    id: "comparison",
-    name: "Comparison",
-    icon: Shuffle,
-    color: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400",
-    description: "Compare and analyze different sources and data",
-    tools: [
-      {
-        name: "Source Comparison",
-        description: "Compare arguments and findings across multiple sources",
-        icon: Shuffle,
-        action: "Compare Sources",
-      },
-      {
-        name: "Dataset Comparison",
-        description: "Visual comparison of different research datasets",
-        icon: BarChart2,
-        action: "Compare Data",
-      },
-      {
-        name: "Text Analysis Tool",
-        description: "Analyze similarities and differences between texts",
-        icon: Search,
-        action: "Analyze Text",
-      },
-    ],
-  },
-];
+interface ToolsProps extends AuthProps {}
 
-const Tools = () => {
-  const [selectedCategory, setSelectedCategory] = useState(toolCategories[0].id);
-
+const Tools = ({ isLoggedIn = false }: ToolsProps) => {
   return (
-    <Layout isLoggedIn={true}>
+    <Layout isLoggedIn={isLoggedIn}>
       <div className="container mx-auto py-8">
-        <div className="max-w-3xl mx-auto text-center mb-8">
-          <h1 className="text-3xl font-bold mb-4">Research Tools</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-300">
-            Access powerful tools to enhance your research workflow and productivity.
-          </p>
-        </div>
+        <h1 className="text-3xl font-bold mb-6">Research Tools</h1>
+        <p className="text-gray-600 dark:text-gray-300 mb-8">
+          Access powerful tools to enhance your research workflow and improve productivity.
+        </p>
         
-        <Tabs 
-          value={selectedCategory} 
-          onValueChange={setSelectedCategory}
-          className="max-w-5xl mx-auto"
-        >
-          <div className="flex justify-center mb-8">
-            <TabsList className="grid grid-cols-3 md:grid-cols-5 gap-1">
-              {toolCategories.map((category) => {
-                const Icon = category.icon;
-                return (
-                  <TabsTrigger 
-                    key={category.id} 
-                    value={category.id}
-                    className="flex flex-col items-center p-3 gap-1"
-                  >
-                    <div className={`w-8 h-8 rounded-full ${category.color} flex items-center justify-center`}>
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <span>{category.name}</span>
-                  </TabsTrigger>
-                )
-              })}
-            </TabsList>
-          </div>
+        <Tabs defaultValue="search" className="w-full">
+          <TabsList className="grid grid-cols-4 mb-8">
+            <TabsTrigger value="search">Search Tools</TabsTrigger>
+            <TabsTrigger value="extraction">Data Extraction</TabsTrigger>
+            <TabsTrigger value="analysis">Analysis</TabsTrigger>
+            <TabsTrigger value="integration">Integrations</TabsTrigger>
+          </TabsList>
           
-          {toolCategories.map((category) => (
-            <TabsContent key={category.id} value={category.id} className="mt-0">
-              <div className="text-center mb-6">
-                <h2 className="text-2xl font-bold mb-2">{category.name}</h2>
-                <p className="text-gray-600 dark:text-gray-300">{category.description}</p>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {category.tools.map((tool, index) => {
-                  const Icon = tool.icon;
-                  return (
-                    <Card key={index} className="card-hover">
-                      <CardHeader>
-                        <div className={`w-12 h-12 rounded-full ${category.color} flex items-center justify-center mb-4`}>
-                          <Icon className="h-6 w-6" />
-                        </div>
-                        <CardTitle>{tool.name}</CardTitle>
-                        <CardDescription>{tool.description}</CardDescription>
-                      </CardHeader>
-                      <CardFooter>
-                        <Button className="w-full bg-webcrawler-primary hover:bg-webcrawler-primary/90">
-                          {tool.action === "Download" ? <Download className="mr-2 h-4 w-4" /> : 
-                           tool.action === "Import" || tool.action === "Upload Data" || tool.action === "Upload Document" ? 
-                             <Upload className="mr-2 h-4 w-4" /> : 
-                           tool.action === "Create Chart" || tool.action === "Create Map" ? 
-                             <BarChart2 className="mr-2 h-4 w-4" /> :
-                           <Icon className="mr-2 h-4 w-4" />
-                          }
-                          {tool.action}
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  );
-                })}
-              </div>
-              
-              <div className="mt-10 bg-gray-50 dark:bg-slate-800 p-6 rounded-xl">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <h3 className="text-lg font-medium mb-1">Need a custom research tool?</h3>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      Our team can build specialized tools tailored to your specific research needs.
-                    </p>
-                  </div>
-                  <Button variant="outline" className="flex-shrink-0">
-                    Contact Us
+          <TabsContent value="search" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Search className="h-5 w-5 mr-2 text-webcrawler-primary" />
+                    Advanced Search
+                  </CardTitle>
+                  <CardDescription>
+                    Search across multiple databases with advanced filters
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    Use boolean operators, field-specific searches, and filters to find exactly what you need.
+                  </p>
+                  <Button variant="default" className="w-full">
+                    Launch Tool
                   </Button>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <FileText className="h-5 w-5 mr-2 text-webcrawler-secondary" />
+                    Document Search
+                  </CardTitle>
+                  <CardDescription>
+                    Search within documents and PDFs
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    Extract and search text from PDFs, Word documents, and other file formats.
+                  </p>
+                  <Button variant="default" className="w-full">
+                    Launch Tool
+                  </Button>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <LinkIcon className="h-5 w-5 mr-2 text-webcrawler-accent" />
+                    Citation Finder
+                  </CardTitle>
+                  <CardDescription>
+                    Find and format citations
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    Automatically generate citations in various formats (APA, MLA, Chicago, etc.).
+                  </p>
+                  <Button variant="default" className="w-full">
+                    Launch Tool
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Search</CardTitle>
+                <CardDescription>
+                  Search across all available databases and sources
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex w-full max-w-sm items-center space-x-2">
+                  <Input type="text" placeholder="Enter search terms..." />
+                  <Button type="submit">Search</Button>
                 </div>
-              </div>
-            </TabsContent>
-          ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="extraction" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Code className="h-5 w-5 mr-2 text-webcrawler-primary" />
+                    Web Scraper
+                  </CardTitle>
+                  <CardDescription>
+                    Extract data from websites
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    Extract structured data from websites with our easy-to-use web scraping tool.
+                  </p>
+                  <Button variant="default" className="w-full">
+                    Launch Tool
+                  </Button>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Database className="h-5 w-5 mr-2 text-webcrawler-secondary" />
+                    Data Extractor
+                  </CardTitle>
+                  <CardDescription>
+                    Extract data from PDFs and documents
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    Pull structured data from PDFs, images, and other document formats.
+                  </p>
+                  <Button variant="default" className="w-full">
+                    Launch Tool
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="analysis" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Analysis Tools</CardTitle>
+                <CardDescription>
+                  Tools for analyzing research data
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-500 dark:text-gray-400 mb-4">
+                  Analysis tools are coming soon. Stay tuned for updates!
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="integration" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Available Integrations</CardTitle>
+                <CardDescription>
+                  Connect with other research tools and platforms
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  <li className="flex items-center justify-between p-2 border rounded-md">
+                    <span>Zotero</span>
+                    <Button variant="ghost" size="sm">
+                      Connect <ChevronRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </li>
+                  <li className="flex items-center justify-between p-2 border rounded-md">
+                    <span>Mendeley</span>
+                    <Button variant="ghost" size="sm">
+                      Connect <ChevronRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </li>
+                  <li className="flex items-center justify-between p-2 border rounded-md">
+                    <span>Google Scholar</span>
+                    <Button variant="ghost" size="sm">
+                      Connect <ChevronRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
     </Layout>

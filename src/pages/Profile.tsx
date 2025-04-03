@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import Layout from "@/components/layout/Layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,8 +21,9 @@ import {
   BookOpen,
   Search as SearchIcon
 } from "lucide-react";
+import { AuthProps } from "@/types/common";
 
-const Profile = () => {
+const Profile = ({ isLoggedIn = false, onLogout }: AuthProps) => {
   const [user, setUser] = useState({
     name: "John Doe",
     email: "john.doe@example.com",
@@ -54,11 +54,16 @@ const Profile = () => {
     }));
   };
 
+  const handleLogout = () => {
+    if (onLogout) {
+      onLogout();
+    }
+  };
+
   return (
-    <Layout isLoggedIn={true}>
+    <Layout isLoggedIn={isLoggedIn}>
       <div className="container mx-auto py-8">
         <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar */}
           <div className="lg:w-1/4">
             <Card>
               <CardContent className="p-6">
@@ -166,14 +171,13 @@ const Profile = () => {
                   <Label htmlFor="privacy">Privacy</Label>
                   <Input id="privacy" value={user.settings.privacy} disabled />
                 </div>
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start" onClick={handleLogout}>
                   <LogOut className="h-4 w-4 mr-2" /> Logout
                 </Button>
               </CardContent>
             </Card>
           </div>
 
-          {/* Main Content */}
           <div className="lg:w-3/4">
             <Card>
               <CardHeader>

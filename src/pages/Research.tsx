@@ -8,9 +8,9 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { Settings, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { AuthProps } from "@/types/common";
 
-const Research = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(true); // Assume the user is logged in for this page
+const Research = ({ isLoggedIn = false, onLogin }: AuthProps) => {
   const [isToolsPanelCollapsed, setIsToolsPanelCollapsed] = useState(false);
   const isMobile = useIsMobile();
 
