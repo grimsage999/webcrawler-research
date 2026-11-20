@@ -7,7 +7,10 @@ import { componentTagger } from "lovable-tagger";
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
-    port: 8080,
+    port: 56331,
+    proxy: {
+      "/api": "http://127.0.0.1:56332",
+    },
   },
   plugins: [
     react(),

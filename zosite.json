@@ -1,0 +1,5 @@
+{
+  "name": "webcrawler-research",
+  "local_port": 56331,
+  "entrypoint": "bun run dev"
+}
